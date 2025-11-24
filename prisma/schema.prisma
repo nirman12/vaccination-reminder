@@ -1,0 +1,66 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole{
+  parent
+  admin
+}
+
+model User{
+  id String @unique @id @default(uuid())
+  name String
+  email String
+  password String
+  userOtp String
+  userOtpExpiry String
+  isVerified String
+  user_role String
+  phone_num String
+
+  children Child[]
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
+}
+
+model Vaccine{
+  id String @unique @id @default(uuid())
+  vaccine_name String
+  no_of_dose Int
+  time_interval_months Int
+  children Child[]
+
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
+}
+
+model Child{
+  id String @unique @id @default(uuid())
+  child_name String
+
+  parentId String
+  parent User @relation(fields: [parentId], references: [id])
+
+  date_of_birth String
+
+  vaccineId String
+  vaccine Vaccine @relation(fields: [vaccineId], references: [id])
+  no_of_dose_vaccine Int
+  previous_vaccination_date String
+  upcoming_vaccine_date String
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
+}
+
+
